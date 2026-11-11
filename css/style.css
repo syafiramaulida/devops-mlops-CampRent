@@ -897,3 +897,21 @@ img {
         transition-duration: 0.01ms !important;
     }
 }
+.package-search {
+    max-width: 500px;
+    margin: 20px auto 30px;
+}
+
+.package-search input {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+.package-search input:focus {
+    border-color: #2d7a50;
+    box-shadow: 0 0 0 3px rgba(45, 122, 80, 0.12);
+}

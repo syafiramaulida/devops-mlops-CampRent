@@ -1,3 +1,4 @@
+
 /* =====================================
    FORMAT HARGA RUPIAH
 ===================================== */
@@ -10,14 +11,89 @@ function formatHomeRupiah(price) {
     }).format(price);
 }
 
+/* =====================================
+   DATA PAKET CAMPING
+===================================== */
+
+let publicPackages = [];
 
 /* =====================================
-   TAMPILKAN PAKET UNTUK PENGUNJUNG
+   TAMPILKAN PAKET
+===================================== */
+
+function renderPublicPackages(keyword = "") {
+    const packageList = document.getElementById("packageList");
+    packageList.replaceChildren();
+
+    const filteredPackages = publicPackages.filter(item =>
+        item.name.toLowerCase().includes(keyword.toLowerCase())
+    );
+
+    if (filteredPackages.length === 0) {
+        packageList.textContent = keyword
+            ? "Paket camping yang dicari tidak ditemukan."
+            : "Belum ada paket camping yang tersedia.";
+        return;
+    }
+
+    filteredPackages.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "package-card";
+
+        const image = document.createElement("img");
+        image.className = "package-image";
+        image.src = item.image;
+        image.alt = item.name;
+
+        image.onerror = function () {
+            this.style.display = "none";
+        };
+
+        const content = document.createElement("div");
+        content.className = "package-content";
+
+        const title = document.createElement("h3");
+        title.textContent = item.name;
+
+        const description = document.createElement("p");
+        description.className = "package-description";
+        description.textContent = item.description;
+
+        const capacity = document.createElement("p");
+        capacity.className = "package-capacity";
+        capacity.textContent = `Kapasitas: ${item.capacity} orang`;
+
+        const price = document.createElement("p");
+        price.className = "package-price";
+
+        const priceUnit = item.billingUnit === "trip"
+            ? "perjalanan"
+            : "malam";
+
+        price.textContent =
+            `${formatHomeRupiah(item.price)} / ${priceUnit}`;
+
+        const button = document.createElement("button");
+        button.className = "btn-book";
+        button.type = "button";
+        button.textContent = "Booking Sekarang";
+
+        button.addEventListener("click", function () {
+            startBooking(item.id);
+        });
+
+        content.append(title, description, capacity, price, button);
+        card.append(image, content);
+        packageList.appendChild(card);
+    });
+}
+
+/* =====================================
+   AMBIL DATA DARI DATABASE
 ===================================== */
 
 async function displayPublicPackages() {
     const packageList = document.getElementById("packageList");
-    packageList.replaceChildren();
 
     try {
         const response = await fetch("api/packages.php");
@@ -28,66 +104,30 @@ async function displayPublicPackages() {
         }
 
         if (!Array.isArray(packages)) {
-            throw new Error("Format data paket dari server tidak valid.");
+            throw new Error("Format data paket tidak valid.");
         }
 
-        if (packages.length === 0) {
-            packageList.textContent = "Belum ada paket camping yang tersedia.";
-            return;
-        }
+        publicPackages = packages;
+        renderPublicPackages();
 
-        packages.forEach(item => {
-            const card = document.createElement("article");
-            card.className = "package-card";
-
-            const image = document.createElement("img");
-            image.className = "package-image";
-            image.src = item.image;
-            image.alt = item.name;
-
-            image.onerror = function () {
-                this.style.display = "none";
-            };
-
-            const content = document.createElement("div");
-            content.className = "package-content";
-
-            const title = document.createElement("h3");
-            title.textContent = item.name;
-
-            const description = document.createElement("p");
-            description.className = "package-description";
-            description.textContent = item.description;
-
-            const capacity = document.createElement("p");
-            capacity.className = "package-capacity";
-            capacity.textContent = `Kapasitas: ${item.capacity} orang`;
-
-            const price = document.createElement("p");
-            price.className = "package-price";
-            const priceUnit = item.billingUnit === "trip" ? "perjalanan" : "malam";
-            price.textContent = `${formatHomeRupiah(item.price)} / ${priceUnit}`;
-
-            const button = document.createElement("button");
-            button.className = "btn-book";
-            button.type = "button";
-            button.textContent = "Booking Sekarang";
-
-            button.addEventListener("click", function () {
-                startBooking(item.id);
-            });
-
-            content.append(title, description, capacity, price, button);
-            card.append(image, content);
-            packageList.appendChild(card);
-        });
     } catch (error) {
-        console.error("Gagal memuat paket dari database:", error);
+        console.error("Gagal memuat paket:", error);
         packageList.textContent =
-            "Paket camping tidak dapat dimuat. Pastikan server dan koneksi database aktif.";
+            "Paket camping tidak dapat dimuat. Pastikan server dan database aktif.";
     }
 }
 
+/* =====================================
+   PENCARIAN PAKET
+===================================== */
+
+const packageSearch = document.getElementById("packageSearch");
+
+if (packageSearch) {
+    packageSearch.addEventListener("input", function () {
+        renderPublicPackages(this.value.trim());
+    });
+}
 
 /* =====================================
    MULAI BOOKING
@@ -104,11 +144,7 @@ function startBooking(packageId) {
     );
 
     if (!currentUser) {
-        sessionStorage.setItem(
-            "camprent_after_login",
-            "booking"
-        );
-
+        sessionStorage.setItem("camprent_after_login", "booking");
         openAuth("register");
         return;
     }
@@ -120,7 +156,6 @@ function startBooking(packageId) {
 
     window.location.href = "user/booking.html";
 }
-
 
 /* =====================================
    JALANKAN HALAMAN HOME
