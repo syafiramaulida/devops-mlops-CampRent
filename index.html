@@ -62,12 +62,27 @@
             </p>
         </div>
 
-        <div class="package-search">
-    <input
-        type="search"
-        id="packageSearch"
-        placeholder="Cari nama paket camping..."
-        aria-label="Cari paket camping">
+        <div class="package-toolbar">
+
+    <div class="package-search">
+        <input
+            type="search"
+            id="packageSearch"
+            placeholder="Cari nama paket camping..."
+            aria-label="Cari paket camping">
+    </div>
+
+    <div class="package-sort">
+        <label for="packageSort">Urutkan paket:</label>
+
+        <select id="packageSort">
+            <option value="default">Paling sesuai</option>
+            <option value="price-asc">Harga termurah</option>
+            <option value="price-desc">Harga termahal</option>
+            <option value="rating-desc">Rating tertinggi</option>
+        </select>
+    </div>
+
 </div>
 
         <div id="packageList" class="package-grid"></div>
