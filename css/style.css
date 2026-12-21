@@ -1046,3 +1046,10 @@ img {
         width: 100%;
     }
 }
+/* JUMLAH HASIL PENCARIAN PAKET */
+.package-result-count {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+}
